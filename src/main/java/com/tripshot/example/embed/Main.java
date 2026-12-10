@@ -1,12 +1,9 @@
 package com.tripshot.example.embed;
 
-import org.eclipse.jetty.server.HttpConfiguration;
-import org.eclipse.jetty.server.HttpConnectionFactory;
-import org.eclipse.jetty.server.SecureRequestCustomizer;
+import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.eclipse.jetty.servlet.ServletHolder;
 import org.glassfish.jersey.servlet.ServletContainer;
 
 import java.io.InputStream;
@@ -37,18 +34,13 @@ public class Main {
     ServletContextHandler context = new ServletContextHandler();
     context.setContextPath("/");
 
-    ServletContainer servletContainer = new org.glassfish.jersey.servlet.ServletContainer(new App(config));
-    ServletHolder servletHolder = new ServletHolder(servletContainer);
-    context.setInitParameter("com.sun.jersey.api.json.POJOMappingFeature", "true");
-    context.addServlet(servletHolder, "/*");
+    ServletContainer servletContainer = new ServletContainer(new App(config));
+    context.addServlet(new ServletHolder(servletContainer), "/*");
 
     Server jettyServer = new Server();
     jettyServer.setHandler(context);
 
-    HttpConfiguration https = new HttpConfiguration();
-    https.addCustomizer(new SecureRequestCustomizer());
-
-    ServerConnector httpConnector = new ServerConnector(jettyServer, new HttpConnectionFactory(https));
+    ServerConnector httpConnector = new ServerConnector(jettyServer);
     httpConnector.setPort(8080);
     jettyServer.addConnector(httpConnector);
 
